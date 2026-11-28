@@ -376,12 +376,35 @@ struct PainelRasgo : rack::widget::Widget {
                 nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_TOP);
                 nvgText(vg, rack::mm2px(w.x + 3.0f), rack::mm2px(w.y + 31.0f), w.label.c_str(), nullptr);
                 break;
-            case WK::Toggle:
-                nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_TOP);
-                // o interruptor do VCV (CKSS) é mais alto que o quadrado do Rasgo
-                nvgText(vg, rack::mm2px(w.x + (RASGO_ESTILO == 1 ? 2.0f : 2.2f)),
-                        rack::mm2px(w.y + (RASGO_ESTILO == 1 ? 5.2f : 6.4f)), w.label.c_str(), nullptr);
-                break;
+            case WK::Toggle: {
+                // a legenda à DIREITA do botão quando cabe (a regra do app,
+                // `rotuloCabeADireita`); senão, embaixo. Embaixo, botões
+                // empilhados (VIA) e o LOOP do FORM encostavam nas legendas
+                // vizinhas (autor, 28/11/2026: "verificar um a um no vcv")
+                const float tw = nvgTextBounds(vg, 0, 0, w.label.c_str(), nullptr, nullptr) / rack::mm2px(1.0f);
+                const float x0 = w.x + 6.0f, cy = w.y + 2.6f;
+                float limite = static_cast<float>(painel.hp) * 5.08f - 1.5f;
+                for (const auto& o : painel.widgets) {
+                    if (&o == &w || o.kind == WK::Label) continue;
+                    float ox = o.x, oy0 = o.y - 4.0f, oy1 = o.y + 4.0f;
+                    if (o.kind == WK::Jack) { ox = o.x - 4.0f; oy0 = o.y - 8.0f; oy1 = o.y + 4.0f; }
+                    else if (o.kind == WK::Knob) { const float d = o.span > 1.0f ? o.span : 8.0f; oy1 = o.y + d; }
+                    else if (o.kind == WK::Slider) oy1 = o.y + 34.0f;
+                    else if (o.kind == WK::Display) { oy0 = o.y; oy1 = o.y + o.height; }
+                    else if (o.kind == WK::Toggle) { oy0 = o.y - 1.0f; oy1 = o.y + 6.0f; }
+                    if (ox <= w.x || oy1 < cy - 2.5f || oy0 > cy + 2.5f) continue;
+                    limite = std::min(limite, ox - 1.0f);
+                }
+                if (x0 + tw <= limite) {
+                    nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+                    nvgText(vg, rack::mm2px(x0), rack::mm2px(cy), w.label.c_str(), nullptr);
+                } else {
+                    nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_TOP);
+                    // o interruptor do VCV (CKSS) é mais alto que o quadrado do Rasgo
+                    nvgText(vg, rack::mm2px(w.x + (RASGO_ESTILO == 1 ? 2.0f : 2.2f)),
+                            rack::mm2px(w.y + (RASGO_ESTILO == 1 ? 5.2f : 6.4f)), w.label.c_str(), nullptr);
+                }
+                break; }
             case WK::Display: {
                 const float x = rack::mm2px(w.x), y = rack::mm2px(w.y);
                 const float dw = rack::mm2px(w.span > 1.0f ? w.span : 16.0f), dh = rack::mm2px(w.height);
@@ -518,9 +541,44 @@ using KnobVcvReflexo = KnobReflexo<rack::componentlibrary::RoundSmallBlackKnob>;
 using KnobVcvMedio = KnobReflexo<rack::componentlibrary::RoundBlackKnob>;
 using KnobVcvGrande = KnobReflexo<rack::componentlibrary::RoundLargeBlackKnob>;
 // o controle principal (`ui::isPrimaryControl`, 26/11/2026): corpo claro e
-// ponteiro escuro, como no app — o Davies branco da própria biblioteca
-using KnobPrincipal = rack::componentlibrary::Davies1900hWhiteKnob;
-using KnobPrincipalGrande = rack::componentlibrary::Davies1900hLargeWhiteKnob;
+// ponteiro escuro, como no app, NO MESMO TAMANHO do knob preto que ele
+// substitui (o Davies branco da biblioteca tem 12,2 e 18,3 mm e encostava
+// nos vizinhos — autor, 28/11/2026: "knobs se tocando")
+template <class K>
+struct KnobClaro : K {
+    void draw(const typename K::DrawArgs& args) override {
+        K::draw(args);
+        NVGcontext* vg = args.vg;
+        const float r = this->box.size.x * 0.5f;
+        const unsigned c = rasgo::ui::kPrimaryBody, pc = rasgo::ui::kPrimaryPointer;
+        const NVGcolor corpo = nvgRGB((c >> 16) & 255, (c >> 8) & 255, c & 255);
+        // o corpo: prata claro, um pouco mais escuro embaixo (volume)
+        nvgBeginPath(vg); nvgCircle(vg, r, r, r - 0.6f);
+        nvgFillPaint(vg, nvgLinearGradient(vg, r, 0, r, 2 * r, nvgRGB(0xf2, 0xf4, 0xf8), corpo));
+        nvgFill(vg);
+        nvgStrokeColor(vg, nvgRGBA(0x13, 0x1a, 0x1a, 0x80)); nvgStrokeWidth(vg, 1.0f); nvgStroke(vg);
+        // a escala de 11 marcas, por dentro da borda
+        for (int k = 0; k < rasgo::ui::kScaleTicks; ++k) {
+            const float a = this->minAngle + (this->maxAngle - this->minAngle) * k / (rasgo::ui::kScaleTicks - 1);
+            nvgBeginPath(vg);
+            nvgMoveTo(vg, r + std::sin(a) * (r - 2.2f), r - std::cos(a) * (r - 2.2f));
+            nvgLineTo(vg, r + std::sin(a) * (r - 0.9f), r - std::cos(a) * (r - 0.9f));
+            nvgStrokeColor(vg, nvgRGBA(0x13, 0x1a, 0x1a, 0x70)); nvgStrokeWidth(vg, 0.8f); nvgStroke(vg);
+        }
+        // o ponteiro escuro
+        float v = 0.5f;
+        if (auto* q = this->getParamQuantity()) v = q->getScaledValue();
+        const float a = this->minAngle + (this->maxAngle - this->minAngle) * v;
+        nvgBeginPath(vg);
+        nvgMoveTo(vg, r + std::sin(a) * r * 0.15f, r - std::cos(a) * r * 0.15f);
+        nvgLineTo(vg, r + std::sin(a) * (r - 2.6f), r - std::cos(a) * (r - 2.6f));
+        nvgStrokeColor(vg, nvgRGB((pc >> 16) & 255, (pc >> 8) & 255, pc & 255));
+        nvgStrokeWidth(vg, std::max(1.6f, r * 0.14f)); nvgLineCap(vg, NVG_ROUND); nvgStroke(vg);
+    }
+};
+using KnobPrincipal = KnobClaro<rack::componentlibrary::RoundSmallBlackKnob>;
+using KnobPrincipalMedio = KnobClaro<rack::componentlibrary::RoundBlackKnob>;
+using KnobPrincipalGrande = KnobClaro<rack::componentlibrary::RoundLargeBlackKnob>;
 
 // O tamanho de cada knob (23/11/2026, autor: "adaptar tamanhos diferentes de
 // knobs… ver se há espaço"): o knob que o app já declara maior (CUT do
@@ -1091,6 +1149,7 @@ struct CascaWidget : rack::app::ModuleWidget {
                 const int tk = tam[static_cast<std::size_t>(&w - p.widgets.data())];
                 if (rasgo::ui::isPrimaryControl(tipo, w.bind))
                     pw = tk == 2 ? static_cast<rack::app::ParamWidget*>(rack::createParamCentered<KnobPrincipalGrande>(c, m, i))
+                       : tk == 1 ? static_cast<rack::app::ParamWidget*>(rack::createParamCentered<KnobPrincipalMedio>(c, m, i))
                                  : rack::createParamCentered<KnobPrincipal>(c, m, i);
                 else if (tk == 2) pw = rack::createParamCentered<KnobVcvGrande>(c, m, i);
                 else if (tk == 1) pw = rack::createParamCentered<KnobVcvMedio>(c, m, i);
