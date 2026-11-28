@@ -19,6 +19,7 @@
 #include "ui/OutputLights.hpp"
 #include "ui/PanelGeometry.hpp"
 #include "ui/PrimaryControl.hpp"
+#include "ui/Attenuverter.hpp"
 
 #include <cmath>
 #include <memory>
@@ -298,6 +299,7 @@ struct PainelRasgo : rack::widget::Widget {
     rasgo::modular::Panel painel;
     std::string titulo, familia;
     std::vector<float> diam;   // diâmetro real (px) de cada knob criado; 0 = o do app
+    std::vector<std::size_t> bipolares;   // knobs atenuverters: "−" e "+" nas pontas
     float logoX = -1.0f, logoTopo = 0.0f, logoW = 0.0f;   // o wordmark (tamanho cheio)
     void draw(const DrawArgs& args) override {
         NVGcontext* vg = args.vg;
@@ -355,6 +357,21 @@ struct PainelRasgo : rack::widget::Widget {
             const float largura = nvgTextBounds(vg, 0, 0, titulo.c_str(), nullptr, nullptr);
             if (largura > livre) nvgFontSize(vg, std::max(8.0f, 12.0f * livre / largura));
             nvgText(vg, x0, 6.0f, titulo.c_str(), nullptr);
+        }
+        // os atenuverters: "−" e "+" nas pontas do curso (`ui/Attenuverter.hpp`)
+        for (const std::size_t k : bipolares) {
+            const auto& w = painel.widgets[k];
+            const float d = w.span > 1.0f ? w.span : 8.0f;
+            const float cx = rack::mm2px(w.x + d * 0.5f), cy = rack::mm2px(w.y + d * 0.5f);
+            const float rs = diam[k] * 0.5f + rack::mm2px(1.4f), sz = rack::mm2px(0.8f);
+            nvgBeginPath(vg);
+            for (const float deg : {-135.0f, 135.0f}) {
+                const float a = deg * static_cast<float>(M_PI) / 180.0f;
+                const float sx = cx + std::sin(a) * rs, sy = cy - std::cos(a) * rs;
+                nvgMoveTo(vg, sx - sz, sy); nvgLineTo(vg, sx + sz, sy);
+                if (deg > 0.0f) { nvgMoveTo(vg, sx, sy - sz); nvgLineTo(vg, sx, sy + sz); }
+            }
+            nvgStrokeColor(vg, cor::textoSec()); nvgStrokeWidth(vg, 1.0f); nvgStroke(vg);
         }
         nvgFontFaceId(vg, fr->handle);
         nvgFontSize(vg, 8.5f);
@@ -628,6 +645,29 @@ struct JackVcvCinza : rack::componentlibrary::PJ301MPort {
         nvgPathWinding(args.vg, NVG_HOLE);
         nvgFillColor(args.vg, nvgRGBA(0x48, 0x50, 0x60, 0x50));
         nvgFill(args.vg);
+    }
+};
+
+// o atenuverter (`ui/Attenuverter.hpp`, 28/11/2026): o arco do zero (12 h) até
+// o ponteiro, na cor da família, por cima do knob
+struct ArcoBipolar : rack::widget::TransparentWidget {
+    rack::app::ParamWidget* pw = nullptr;
+    NVGcolor cor = cor::acento();
+    void draw(const DrawArgs& args) override {
+        if (!pw) return;
+        auto* k = dynamic_cast<rack::app::Knob*>(pw);
+        auto* q = pw->getParamQuantity();
+        if (!k || !q) return;
+        const float a = k->minAngle + (k->maxAngle - k->minAngle) * q->getScaledValue();
+        if (std::fabs(a) < 0.02f) return;
+        const float r = pw->box.size.x * 0.5f + rack::mm2px(rasgo::ui::kArcGap);
+        const float c = box.size.x * 0.5f;
+        nvgBeginPath(args.vg);
+        nvgArc(args.vg, c, c, r, -static_cast<float>(M_PI) * 0.5f, a - static_cast<float>(M_PI) * 0.5f,
+               a > 0 ? NVG_CW : NVG_CCW);
+        nvgStrokeColor(args.vg, cor);
+        nvgStrokeWidth(args.vg, std::max(1.3f, rack::mm2px(rasgo::ui::kArcWidth)));
+        nvgStroke(args.vg);
     }
 };
 
@@ -1159,6 +1199,17 @@ struct CascaWidget : rack::app::ModuleWidget {
 #endif
                 addParam(pw);
                 fundo->diam[static_cast<std::size_t>(&w - p.widgets.data())] = pw->box.size.x;
+                const auto& pd = modelo.parameters()[static_cast<std::size_t>(i)].descriptor;
+                if (!rasgo::ui::isPrimaryControl(tipo, w.bind) && rasgo::ui::isBipolar(pd.minimum, pd.maximum)) {
+                    auto* arco = new ArcoBipolar;
+                    arco->pw = pw;
+                    arco->cor = cor::familia(familiaDe(tipo));
+                    const float m8 = rack::mm2px(2.0f);
+                    arco->box.pos = pw->box.pos.minus(rack::math::Vec(m8, m8));
+                    arco->box.size = pw->box.size.plus(rack::math::Vec(2 * m8, 2 * m8));
+                    addChild(arco);
+                    fundo->bipolares.push_back(static_cast<std::size_t>(&w - p.widgets.data()));
+                }
             } else if (w.kind == WK::Slider) {
                 addParam(rack::createParam<PecaSlider>(rack::mm2px(rack::math::Vec(w.x, w.y)), m, i));
             } else if (w.kind == WK::Toggle) {

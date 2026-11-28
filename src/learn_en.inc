@@ -1,4 +1,4 @@
-// GERADO por tools/gerar_plugin.py: o LEARN em inglês do Rasgo Modular 6de25d4
+// GERADO por tools/gerar_plugin.py: o LEARN em inglês do Rasgo Modular ed614dc
 // (textos do autor, oferecidos também sob GPL-3.0-or-later em 23/11/2026).
 {"ABACUS", "count_step", R"RASGO(How much the counter adds (or subtracts, if negative) at each CLOCK.)RASGO"},
 {"ABACUS", "in:a", R"RASGO(Input A — with no cable, the source is the counter's own ramp (the ABACUS plays melody and rhythm on its own).)RASGO"},

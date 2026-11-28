@@ -51,7 +51,7 @@ for f in sorted((mod / "src/dsp").glob("*.hpp")):
 # luz das saídas, controle principal — as mesmas do app e da página, sem
 # dependência de interface (src/ui é só cálculo em mm)
 (dst / "ui").mkdir()
-for f in ["CompactPanel.hpp", "PanelGeometry.hpp", "PrimaryControl.hpp", "OutputLights.hpp"]:
+for f in ["CompactPanel.hpp", "PanelGeometry.hpp", "PrimaryControl.hpp", "OutputLights.hpp", "Attenuverter.hpp"]:
     shutil.copy2(mod / "src/ui" / f, dst / "ui" / f)
 linhas = []
 for f in sorted(dst.rglob("*.hpp")):
