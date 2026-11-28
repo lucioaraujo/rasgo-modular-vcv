@@ -1,6 +1,6 @@
 # Rasgo Modular for VCV Rack — changelog
 
-## 2.1.0 — unreleased
+## 2.1.0 — 2026-11-28
 
 - Panels follow the redesign of Rasgo Modular (Nov 26–28): each module has
   its own form tied to its concept — a pair of large knobs, a large central
