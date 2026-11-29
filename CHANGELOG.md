@@ -1,5 +1,11 @@
 # Rasgo Modular for VCV Rack — changelog
 
+## 2.1.1 — 2026-11-29
+
+- Attenuverters: knobs with a range symmetric around zero show "−" and "+"
+  at the ends of their travel and an arc, in the family colour, from zero to
+  the pointer.
+
 ## 2.1.0 — 2026-11-28
 
 - Panels follow the redesign of Rasgo Modular (Nov 26–28): each module has

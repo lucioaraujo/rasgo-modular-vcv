@@ -1,4 +1,4 @@
-// GERADO por tools/gerar_plugin.py (Rasgo Modular ed614dc). Não editar.
+// GERADO por tools/gerar_plugin.py (Rasgo Modular 55cdc7f). Não editar.
 if (tipo == "OSC") return "SOURCE";
 if (tipo == "WAVETABLE") return "SOURCE";
 if (tipo == "ADDITIVE") return "SOURCE";
