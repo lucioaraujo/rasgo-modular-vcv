@@ -1,5 +1,16 @@
 # Rasgo Modular for VCV Rack — changelog
 
+## 2.1.2 — 2026-12-01
+
+Sound changes; patches that use these modules will sound different:
+
+- STRING: POS now selects the plucking point. DRIVE is an amplifier after the
+  string and the note dies away (before, any DRIVE made it endless). Unchanged
+  at DRIVE 0.
+- SPRING: TENS also changes the colour of the spring (unchanged at the middle).
+- RESONATOR: the attack of a sound at IN becomes a mallet.
+- Corrected parameter tips (STRING, SPRING, RESONATOR, PLL, SWARM).
+
 ## 2.1.1 — 2026-11-29
 
 - Attenuverters: knobs with a range symmetric around zero show "−" and "+"
