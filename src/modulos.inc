@@ -1,4 +1,4 @@
-// GERADO por tools/gerar_plugin.py (Rasgo Modular 9fd2999). Não editar.
+// GERADO por tools/gerar_plugin.py (Rasgo Modular 12ef613). Não editar.
 #include "dsp/Abacus.hpp"
 #include "dsp/Accent.hpp"
 #include "dsp/Additive.hpp"

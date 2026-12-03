@@ -1,4 +1,4 @@
-// GERADO por tools/gerar_plugin.py: o LEARN em inglês do Rasgo Modular 9fd2999
+// GERADO por tools/gerar_plugin.py: o LEARN em inglês do Rasgo Modular 12ef613
 // (textos do autor, oferecidos também sob GPL-3.0-or-later em 23/11/2026).
 {"ABACUS", "count_step", R"RASGO(How much the counter adds (or subtracts, if negative) at each CLOCK.)RASGO"},
 {"ABACUS", "in:a", R"RASGO(Input A — with no cable, the source is the counter's own ramp (the ABACUS plays melody and rhythm on its own).)RASGO"},
@@ -523,7 +523,7 @@
 {"LADDER", "out:lp4", R"RASGO(24 dB/oct low-pass (all four rungs).)RASGO"},
 {"LADDER", "resonance", R"RASGO(The ladder's feedback: the peak at the cutoff grows and, near 1, the ladder self-oscillates into a sine tuned to CUT. RESO 1 is the threshold computed for each DIODE.)RASGO"},
 {"LENS", "blur", R"RASGO(How much what is out of focus blurs in time (the attack spreads).)RASGO"},
-{"LENS", "depth", R"RASGO(The depth of field, in octaves (the aperture): small, only the focus stays sharp; large, almost everything.)RASGO"},
+{"LENS", "depth", R"RASGO(The depth of field, in octaves (the aperture): around 1.5 octaves, only the focus stays sharp; smaller, even it blurs; larger, the blur lessens.)RASGO"},
 {"LENS", "focus", R"RASGO(The frequency in focus (60–8000 Hz): its band stays sharp.)RASGO"},
 {"LENS", "in:blur_cv", R"RASGO(CV added to BLUR.)RASGO"},
 {"LENS", "in:focus_cv", R"RASGO(V/oct CV on the focus: the lens hunts.)RASGO"},
@@ -1053,7 +1053,7 @@
 {"SHAPE", "tear", R"RASGO(The tearing fold: the reflection point changes on every cycle of the wave (at the zero crossing, so no click). 0 = the usual fold.)RASGO"},
 {"SHAPE", "wrap", R"RASGO(Mixes the triangular fold (it reflects) with dry wrap-around (it cuts and re-enters from the other side).)RASGO"},
 {"SHIFTER", "drift", R"RASGO(Slow, SEEDED wobble in the Δf (±drift·50 %) — the shift 'breathes', never fixed. Deterministic. 0 = static.)RASGO"},
-{"SHIFTER", "feedback", R"RASGO(Part of the `up` output goes back into the input → the spectrum rises again, and again: an infinite glissando (Shepard's 'barber pole' / shimmer). A negative `feedback` pulls from `down` (it falls without stopping). `tanh` in the loop — it never blows up.)RASGO"},
+{"SHIFTER", "feedback", R"RASGO(Part of the `up` output goes back into the input and is shifted again on each pass (the loop is ~5 ms): it lengthens the tail, and with a large SHIFT each attack's trail climbs. A negative `feedback` pulls from `down`. `tanh` in the loop — it never blows up.)RASGO"},
 {"SHIFTER", "in:in", R"RASGO(The sound to shift — a voice, a chord, a pad.)RASGO"},
 {"SHIFTER", "in:shift_mod", R"RASGO(CV added to SHIFT, in Hz (1 unit = 1000 Hz). An LFO → a spectrum vibrato.)RASGO"},
 {"SHIFTER", "mix", R"RASGO(Dry (IN) ↔ shifted, on BOTH outputs. 0 = bypass.)RASGO"},

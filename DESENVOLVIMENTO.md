@@ -73,6 +73,17 @@ g++ -std=gnu++17 -O2 -I$SDK/include -I$SDK/dep/include -Isrc -Isrc/rasgo \
 LD_LIBRARY_PATH=$SDK /tmp/teste_casca
 ```
 
+## Próxima versão (4/12/2026, no main, sem tag)
+
+Regerado do Rasgo Modular `12ef613` (`tools/gerar_plugin.py`) para levar os
+textos corrigidos pelas medidas do manual: o FBK do SHIFTER (LEARN e
+comentário do DSP — laço de ~5 ms, sem glissando eterno) e a descrição do
+DEPTH do LENS (com DEPTH pequeno até a faixa em foco borra). O som não muda.
+Build local com `SLUG=RasgoModular VERSION=2.1.2` (sem `jq`);
+`teste_casca`, `teste_toques` e `teste_dicas` passaram. O SDK está em
+`RASGO/third_party/vcv-rack-sdk-2.6.6/Rack-SDK`. Sem tag: a CI e o release
+só rodam com tag `v*`.
+
 ## 2.1.0 (28/11/2026, publicada)
 
 Regerado do Rasgo Modular `ed68437` (`tools/gerar_plugin.py`, que agora
