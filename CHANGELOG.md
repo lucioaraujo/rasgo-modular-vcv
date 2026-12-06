@@ -1,5 +1,16 @@
 # Rasgo Modular for VCV Rack — changelog
 
+## 2.1.3 — 2026-12-06
+
+Sound change; patches that use this module may sound slightly different:
+
+- STRING: the 1V/OCT and DAMP inputs are also read at the moment of each pluck,
+  so every new note starts with the pitch and damping of that instant (before,
+  a pluck in the middle of a block used values up to one block old). Continuous
+  use (an envelope on DAMP) is unchanged.
+
+Regenerated from Rasgo Modular v0.1.17.
+
 ## 2.1.2 — 2026-12-01
 
 Sound changes; patches that use these modules will sound different:

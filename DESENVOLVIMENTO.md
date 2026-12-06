@@ -73,7 +73,14 @@ g++ -std=gnu++17 -O2 -I$SDK/include -I$SDK/dep/include -Isrc -Isrc/rasgo \
 LD_LIBRARY_PATH=$SDK /tmp/teste_casca
 ```
 
-## Próxima versão (4/12/2026, no main, sem tag)
+## 2.1.3 (6/12/2026)
+
+Regerado do Rasgo Modular v0.1.17 (`537489f`): a STRING lê 1V/OCT e DAMP
+também no instante de cada pinçada. Build local `SLUG=RasgoModular
+VERSION=2.1.3`; `teste_casca`, `teste_toques` e `teste_dicas` passaram.
+O MIXER (e o PALCO) não entram: o Rack tem o seu.
+
+## Versão sem tag (4/12/2026, no main, sem tag)
 
 Regerado do Rasgo Modular `12ef613` (`tools/gerar_plugin.py`) para levar os
 textos corrigidos pelas medidas do manual: o FBK do SHIFTER (LEARN e
